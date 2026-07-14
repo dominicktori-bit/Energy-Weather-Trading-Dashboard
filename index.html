@@ -16,19 +16,23 @@
                 <p class="subtitle">European Electricity Markets Analysis</p>
             </div>
             <div class="header-controls">
-                <label for="countrySelect">Select Market:</label>
-                <select id="countrySelect" onchange="updateDashboard()">
-                    <option value="PL">Poland (PL)</option>
-                    <option value="HU">Hungary (HU)</option>
-                    <option value="FI">Finland (FI)</option>
-                </select>
+                <div class="control-group">
+                    <label for="countrySelect">Market:</label>
+                    <select id="countrySelect" onchange="updateDashboard()">
+                        <option value="PL">Poland (PL)</option>
+                        <option value="HU">Hungary (HU)</option>
+                        <option value="FI">Finland (FI)</option>
+                    </select>
+                </div>
                 
-                <label for="periodSelect">Time Period:</label>
-                <select id="periodSelect" onchange="updateDashboard()">
-                    <option value="7days">Last 7 Days</option>
-                    <option value="30days">Last 30 Days</option>
-                    <option value="90days">Last 90 Days</option>
-                </select>
+                <div class="control-group">
+                    <label for="periodSelect">Period:</label>
+                    <select id="periodSelect" onchange="updateDashboard()">
+                        <option value="7days">Last 7 Days</option>
+                        <option value="30days">Last 30 Days</option>
+                        <option value="90days">Last 90 Days</option>
+                    </select>
+                </div>
             </div>
         </header>
 
@@ -69,13 +73,13 @@
             </div>
             
             <div class="chart-container">
-                <h3>Renewable Generation Mix</h3>
-                <div id="renewableChart" class="chart"></div>
+                <h3>Wind Generation</h3>
+                <div id="windChart" class="chart"></div>
             </div>
             
             <div class="chart-container">
-                <h3>Generation Capacity</h3>
-                <div id="generationChart" class="chart"></div>
+                <h3>Solar Generation</h3>
+                <div id="solarChart" class="chart"></div>
             </div>
             
             <div class="chart-container">
@@ -84,8 +88,8 @@
             </div>
             
             <div class="chart-container">
-                <h3>Correlation Analysis</h3>
-                <div id="correlationChart" class="chart"></div>
+                <h3>Market Comparison</h3>
+                <div id="comparisonChart" class="chart"></div>
             </div>
         </section>
 
