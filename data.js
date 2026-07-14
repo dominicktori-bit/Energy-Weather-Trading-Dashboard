@@ -1,7 +1,7 @@
 // Sample data for different markets
 const marketData = {
-    PL: {
-        name: 'Poland',
+    DE: {
+        name: 'Germany',
         color: '#ff6b6b',
         timestamps: [],
         load: [],
@@ -10,8 +10,8 @@ const marketData = {
         wind: [],
         solar: []
     },
-    HU: {
-        name: 'Hungary',
+    FR: {
+        name: 'France',
         color: '#4ecdc4',
         timestamps: [],
         load: [],
@@ -20,8 +20,8 @@ const marketData = {
         wind: [],
         solar: []
     },
-    FI: {
-        name: 'Finland',
+    NO: {
+        name: 'Norway',
         color: '#45b7d1',
         timestamps: [],
         load: [],
@@ -54,7 +54,13 @@ function generateMarketData(days = 7) {
             const hour = timestamp.getHours();
             const dayOfWeek = timestamp.getDay();
             const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-            const baseLoad = country === 'PL' ? 20000 : country === 'HU' ? 8000 : 6000;
+            
+            // Different base loads for each country
+            let baseLoad;
+            if (country === 'DE') baseLoad = 70000;      // Germany - largest consumer
+            else if (country === 'FR') baseLoad = 50000; // France - large nuclear fleet
+            else baseLoad = 13000;                        // Norway - smaller but hydro-rich
+            
             const load = baseLoad * (0.8 + 0.4 * Math.sin(hour * Math.PI / 12)) * 
                         (isWeekend ? 0.85 : 1.0) + 
                         Math.random() * 500;
@@ -65,21 +71,30 @@ function generateMarketData(days = 7) {
             data.forecast.push(Math.round(forecast));
             
             // Prices (€/MWh) - correlated with load
-            const basePrice = 60 + (load - baseLoad * 0.8) * 0.005;
-            const price = basePrice + Math.random() * 20;
+            // Norway typically has lower prices due to hydro
+            let basePrice;
+            if (country === 'NO') basePrice = 40;        // Norway - cheaper (hydro)
+            else if (country === 'FR') basePrice = 55;   // France - moderate (nuclear)
+            else basePrice = 70;                          // Germany - higher (renewable dependent)
+            
+            const price = basePrice + (load - baseLoad * 0.8) * 0.003 + Math.random() * 15;
             data.prices.push(Math.round(price * 10) / 10);
             
             // Wind (kWh) - variable throughout day
-            const wind = Math.max(0, 1000 + 500 * Math.sin(i * 0.1) + Math.random() * 800);
+            // Norway has less wind than Germany
+            const windFactor = country === 'NO' ? 500 : country === 'DE' ? 2000 : 1200;
+            const wind = Math.max(0, windFactor + 300 * Math.sin(i * 0.1) + Math.random() * 600);
             data.wind.push(Math.round(wind));
             
             // Solar (kWh) - depends on time of day
+            // Germany has more solar capacity than France or Norway
+            const solarFactor = country === 'DE' ? 1000 : country === 'FR' ? 400 : 100;
             const sunrise = 6;
             const sunset = 18;
             let solar = 0;
             if (hour >= sunrise && hour < sunset) {
                 const solarHeight = Math.sin((hour - sunrise) * Math.PI / (sunset - sunrise));
-                solar = 500 * solarHeight * solarHeight + Math.random() * 100;
+                solar = solarFactor * solarHeight * solarHeight + Math.random() * (solarFactor * 0.2);
             }
             data.solar.push(Math.round(Math.max(0, solar)));
         }
