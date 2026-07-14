@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Energy Trading Dashboard</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>⚡ Energy Trading Dashboard</h1>
+                <p class="subtitle">European Electricity Markets Analysis</p>
+            </div>
+            <div class="header-controls">
+                <label for="countrySelect">Select Market:</label>
+                <select id="countrySelect" onchange="updateDashboard()">
+                    <option value="PL">Poland (PL)</option>
+                    <option value="HU">Hungary (HU)</option>
+                    <option value="FI">Finland (FI)</option>
+                </select>
+                
+                <label for="periodSelect">Time Period:</label>
+                <select id="periodSelect" onchange="updateDashboard()">
+                    <option value="7days">Last 7 Days</option>
+                    <option value="30days">Last 30 Days</option>
+                    <option value="90days">Last 90 Days</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Key Metrics -->
+        <section class="metrics-section">
+            <div class="metric-card">
+                <div class="metric-label">Avg Load</div>
+                <div class="metric-value" id="metricLoad">---</div>
+                <div class="metric-unit">MW</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Avg Price</div>
+                <div class="metric-value" id="metricPrice">---</div>
+                <div class="metric-unit">€/MWh</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Renewable %</div>
+                <div class="metric-value" id="metricRenewable">---</div>
+                <div class="metric-unit">%</div>
+            </div>
+            <div class="metric-card">
+                <div class="metric-label">Price Volatility</div>
+                <div class="metric-value" id="metricVolatility">---</div>
+                <div class="metric-unit">€/MWh</div>
+            </div>
+        </section>
+
+        <!-- Charts Grid -->
+        <section class="charts-section">
+            <div class="chart-container">
+                <h3>Electricity Load (Actual vs Forecast)</h3>
+                <div id="loadChart" class="chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Day-Ahead Prices</h3>
+                <div id="priceChart" class="chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Renewable Generation Mix</h3>
+                <div id="renewableChart" class="chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Generation Capacity</h3>
+                <div id="generationChart" class="chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Price Distribution</h3>
+                <div id="priceDistributionChart" class="chart"></div>
+            </div>
+            
+            <div class="chart-container">
+                <h3>Correlation Analysis</h3>
+                <div id="correlationChart" class="chart"></div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Data Source: ENTSO-E Transparency Platform | Weather: Open-Meteo API</p>
+            <p>Last Updated: <span id="lastUpdate">Loading...</span></p>
+        </footer>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
