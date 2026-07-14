@@ -1,4 +1,4 @@
-let currentCountry = 'PL';
+let currentCountry = 'DE';
 let currentPeriod = '7days';
 
 // Update dashboard on country/period change
@@ -31,9 +31,32 @@ function updateCharts() {
     updateComparisonChart();
 }
 
-// Load vs Forecast Chart
+// Get today's data
+function getTodayData(country) {
+    const data = marketData[country];
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    const todayIndex = data.timestamps.findIndex(t => {
+        const tDate = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+        return tDate.getTime() === todayStart.getTime();
+    });
+    
+    if (todayIndex === -1) return getPeriodData(country, currentPeriod);
+    
+    return {
+        timestamps: data.timestamps.slice(todayIndex),
+        load: data.load.slice(todayIndex),
+        forecast: data.forecast.slice(todayIndex),
+        prices: data.prices.slice(todayIndex),
+        wind: data.wind.slice(todayIndex),
+        solar: data.solar.slice(todayIndex)
+    };
+}
+
+// Load vs Forecast Chart - TODAY
 function updateLoadChart() {
-    const data = getPeriodData(currentCountry, currentPeriod);
+    const data = getTodayData(currentCountry);
     
     const trace1 = {
         x: data.timestamps,
@@ -41,10 +64,10 @@ function updateLoadChart() {
         name: 'Actual Load',
         type: 'scatter',
         mode: 'lines',
-        line: { color: '#00d4ff', width: 2 },
+        line: { color: '#00ff41', width: 2 },
         fill: 'tozeroy',
-        fillcolor: 'rgba(0, 212, 255, 0.2)',
-        hovertemplate: '<b>Actual Load</b><br>%{y:,.0f} MW<br>%{x|%Y-%m-%d %H:%M}<extra></extra>'
+        fillcolor: 'rgba(0, 255, 65, 0.1)',
+        hovertemplate: '<b>Actual Load</b><br>%{y:,.0f} MW<br>%{x|%H:%M}<extra></extra>'
     };
     
     const trace2 = {
@@ -53,17 +76,18 @@ function updateLoadChart() {
         name: 'Forecast',
         type: 'scatter',
         mode: 'lines',
-        line: { color: '#ffaa00', width: 2, dash: 'dash' },
-        hovertemplate: '<b>Forecast</b><br>%{y:,.0f} MW<br>%{x|%Y-%m-%d %H:%M}<extra></extra>'
+        line: { color: '#808080', width: 2, dash: 'dash' },
+        hovertemplate: '<b>Forecast</b><br>%{y:,.0f} MW<br>%{x|%H:%M}<extra></extra>'
     };
     
-    const layout = getLayoutConfig('Load (MW)', 'loadChart');
+    const layout = getLayoutConfig('TODAY\'S LOAD (Actual vs Forecast)');
+    layout.yaxis.title = 'MW';
     Plotly.newPlot('loadChart', [trace1, trace2], layout, { responsive: true });
 }
 
-// Price Chart
+// Price Chart - TODAY
 function updatePriceChart() {
-    const data = getPeriodData(currentCountry, currentPeriod);
+    const data = getTodayData(currentCountry);
     
     const trace = {
         x: data.timestamps,
@@ -71,19 +95,20 @@ function updatePriceChart() {
         name: 'Day-Ahead Price',
         type: 'scatter',
         mode: 'lines',
-        line: { color: '#ff6b6b', width: 2 },
+        line: { color: '#00ff41', width: 2 },
         fill: 'tozeroy',
-        fillcolor: 'rgba(255, 107, 107, 0.2)',
-        hovertemplate: '<b>Price</b><br>€%{y:.2f}/MWh<br>%{x|%Y-%m-%d %H:%M}<extra></extra>'
+        fillcolor: 'rgba(0, 255, 65, 0.1)',
+        hovertemplate: '<b>Price</b><br>€%{y:.2f}/MWh<br>%{x|%H:%M}<extra></extra>'
     };
     
-    const layout = getLayoutConfig('Price (€/MWh)', 'priceChart');
+    const layout = getLayoutConfig('TODAY\'S PRICES');
+    layout.yaxis.title = '€/MWh';
     Plotly.newPlot('priceChart', [trace], layout, { responsive: true });
 }
 
-// Wind Chart
+// Wind Chart - TODAY
 function updateWindChart() {
-    const data = getPeriodData(currentCountry, currentPeriod);
+    const data = getTodayData(currentCountry);
     
     const trace = {
         x: data.timestamps,
@@ -91,19 +116,20 @@ function updateWindChart() {
         name: 'Wind Generation',
         type: 'scatter',
         mode: 'lines',
-        line: { color: '#45b7d1', width: 2 },
+        line: { color: '#00ff41', width: 2 },
         fill: 'tozeroy',
-        fillcolor: 'rgba(69, 183, 209, 0.2)',
-        hovertemplate: '<b>Wind</b><br>%{y:,.0f} kWh<br>%{x|%Y-%m-%d %H:%M}<extra></extra>'
+        fillcolor: 'rgba(0, 255, 65, 0.1)',
+        hovertemplate: '<b>Wind</b><br>%{y:,.0f} kWh<br>%{x|%H:%M}<extra></extra>'
     };
     
-    const layout = getLayoutConfig('Wind Generation (kWh)', 'windChart');
+    const layout = getLayoutConfig('TODAY\'S WIND');
+    layout.yaxis.title = 'kWh';
     Plotly.newPlot('windChart', [trace], layout, { responsive: true });
 }
 
-// Solar Chart
+// Solar Chart - TODAY
 function updateSolarChart() {
-    const data = getPeriodData(currentCountry, currentPeriod);
+    const data = getTodayData(currentCountry);
     
     const trace = {
         x: data.timestamps,
@@ -111,13 +137,14 @@ function updateSolarChart() {
         name: 'Solar Generation',
         type: 'scatter',
         mode: 'lines',
-        line: { color: '#ffd93d', width: 2 },
+        line: { color: '#00ff41', width: 2 },
         fill: 'tozeroy',
-        fillcolor: 'rgba(255, 217, 61, 0.2)',
-        hovertemplate: '<b>Solar</b><br>%{y:,.0f} kWh<br>%{x|%Y-%m-%d %H:%M}<extra></extra>'
+        fillcolor: 'rgba(0, 255, 65, 0.1)',
+        hovertemplate: '<b>Solar</b><br>%{y:,.0f} kWh<br>%{x|%H:%M}<extra></extra>'
     };
     
-    const layout = getLayoutConfig('Solar Generation (kWh)', 'solarChart');
+    const layout = getLayoutConfig('TODAY\'S SOLAR');
+    layout.yaxis.title = 'kWh';
     Plotly.newPlot('solarChart', [trace], layout, { responsive: true });
 }
 
@@ -131,17 +158,17 @@ function updatePriceDistributionChart() {
         nbinsx: 30,
         name: 'Price Distribution',
         marker: {
-            color: 'rgba(255, 107, 107, 0.7)',
+            color: 'rgba(0, 255, 65, 0.7)',
             line: {
-                color: '#ff6b6b',
+                color: '#00ff41',
                 width: 1
             }
         },
         hovertemplate: '<b>Price Range</b><br>€%{x:.2f}/MWh<br>Count: %{y}<extra></extra>'
     };
     
-    const layout = getLayoutConfig('Price Distribution', 'priceDistributionChart');
-    layout.xaxis.title = 'Price (€/MWh)';
+    const layout = getLayoutConfig('PRICE DISTRIBUTION');
+    layout.xaxis.title = '€/MWh';
     layout.yaxis.title = 'Frequency';
     
     Plotly.newPlot('priceDistributionChart', [trace], layout, { responsive: true });
@@ -149,64 +176,66 @@ function updatePriceDistributionChart() {
 
 // Market Comparison (Box Plot)
 function updateComparisonChart() {
-    const dataPL = getPeriodData('PL', currentPeriod);
-    const dataHU = getPeriodData('HU', currentPeriod);
-    const dataFI = getPeriodData('FI', currentPeriod);
+    const dataDEToday = getTodayData('DE');
+    const dataFRToday = getTodayData('FR');
+    const dataNOToday = getTodayData('NO');
     
     const traces = [
         {
-            y: dataPL.prices,
-            name: 'Poland',
+            y: dataDEToday.prices,
+            name: 'Germany',
             type: 'box',
-            marker: { color: '#ff6b6b' }
+            marker: { color: '#00ff41' }
         },
         {
-            y: dataHU.prices,
-            name: 'Hungary',
+            y: dataFRToday.prices,
+            name: 'France',
             type: 'box',
-            marker: { color: '#4ecdc4' }
+            marker: { color: '#00ff41' }
         },
         {
-            y: dataFI.prices,
-            name: 'Finland',
+            y: dataNOToday.prices,
+            name: 'Norway',
             type: 'box',
-            marker: { color: '#45b7d1' }
+            marker: { color: '#00ff41' }
         }
     ];
     
-    const layout = getLayoutConfig('Price Comparison by Market', 'comparisonChart');
-    layout.yaxis.title = 'Price (€/MWh)';
+    const layout = getLayoutConfig('MARKET COMPARISON - TODAY');
+    layout.yaxis.title = '€/MWh';
     
     Plotly.newPlot('comparisonChart', traces, layout, { responsive: true });
 }
 
-// Common layout configuration
-function getLayoutConfig(title, elementId) {
+// Common layout configuration - Bloomberg Terminal style
+function getLayoutConfig(title) {
     return {
         title: {
             text: title,
             x: 0,
             xanchor: 'left',
             font: {
-                color: '#00d4ff',
-                size: 16
+                color: '#00ff41',
+                size: 14,
+                family: 'Courier New, Monaco, monospace'
             }
         },
         xaxis: {
-            gridcolor: 'rgba(0, 212, 255, 0.1)',
+            gridcolor: '#1a1a1a',
             zeroline: false,
-            showgrid: true
+            showgrid: true,
+            tickformat: '%H:%M'
         },
         yaxis: {
-            gridcolor: 'rgba(0, 212, 255, 0.1)',
+            gridcolor: '#1a1a1a',
             zeroline: false,
             showgrid: true
         },
-        paper_bgcolor: 'rgba(0, 0, 0, 0)',
-        plot_bgcolor: 'rgba(0, 0, 0, 0)',
+        paper_bgcolor: '#0a0a0a',
+        plot_bgcolor: '#000000',
         font: {
-            family: 'Segoe UI, Tahoma, Geneva, Verdana, sans-serif',
-            color: '#e0e6ff'
+            family: 'Courier New, Monaco, monospace',
+            color: '#00ff41'
         },
         margin: {
             l: 60,
@@ -217,13 +246,14 @@ function getLayoutConfig(title, elementId) {
         hovermode: 'x unified',
         showlegend: true,
         legend: {
-            bgcolor: 'rgba(20, 30, 60, 0.8)',
-            bordercolor: '#00d4ff',
+            bgcolor: 'rgba(10, 10, 10, 0.9)',
+            bordercolor: '#00ff41',
             borderwidth: 1,
             x: 0.02,
             y: 0.98,
             font: {
-                color: '#e0e6ff'
+                color: '#00ff41',
+                family: 'Courier New, Monaco, monospace'
             }
         }
     };
@@ -236,6 +266,6 @@ window.addEventListener('DOMContentLoaded', () => {
 
 // Auto-refresh every 5 minutes (optional)
 setInterval(() => {
-    generateMarketData(7);
+    generateMarketData(90);
     updateDashboard();
 }, 5 * 60 * 1000);
